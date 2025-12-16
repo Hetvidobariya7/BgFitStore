@@ -1,0 +1,204 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - BgFitStore</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@100..900&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            scroll-behavior: smooth;
+            background-color: #f7f7f7;
+        }
+
+        .product-card {
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .product-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.1);
+        }
+    </style>
+</head>
+
+
+<body class="text-gray-900">
+
+    <header class="sticky top-0 z-50 bg-white shadow-lg">
+        <div class="container mx-auto px-4 py-4 flex flex-col md:flex-row justify-between items-center">
+
+            <a asp-area="" asp-controller="Home" asp-action="Index">
+                <img src="~/images/logo.png" alt="BgFit Logo" class="h-11 w-auto" />
+            </a>
+
+            <nav
+                class="w-full md:w-auto flex flex-wrap justify-center md:flex-row md:space-x-8 text-base md:text-lg font-medium">
+                @using BgFitStore.Models
+                @using Microsoft.AspNetCore.Http
+                @using Newtonsoft.Json
+                @inject IHttpContextAccessor HttpContextAccessor
+                @{
+                    // Retrieve the current user from session and deserialize
+                    var userJson = HttpContextAccessor.HttpContext.Session.GetString("CurrentUser");
+                    BgFitStore.Models.User currentUser = null;
+                    if (!string.IsNullOrEmpty(userJson))
+                    {
+                        currentUser = JsonConvert.DeserializeObject<BgFitStore.Models.User>(userJson);
+                    }
+                }
+
+                @if (currentUser != null)
+                {
+                    <span class="py-2 md:py-0 px-3 text-teal-600 font-bold">Hello, @currentUser.FullName.Split(' ')[0]!</span>
+                    <form asp-controller="Account" asp-action="Logout" method="get" class="inline">
+                        <button type="submit"
+                            class="nav-link text-dark py-2 md:py-0 px-3 hover:text-teal-500 transition duration-300 border border-teal-500 rounded-md">Logout</button>
+                    </form>
+                }
+                else
+                {
+                    <a class="nav-link text-dark py-2 md:py-0 px-3 hover:text-teal-500 transition duration-300"
+                        asp-controller="Account" asp-action="Login">Login</a>
+                    <a class="nav-link text-dark py-2 md:py-0 px-3 hover:text-teal-500 transition duration-300 bg-teal-500 text-white rounded-md"
+                        asp-controller="Account" asp-action="Register">Sign Up</a>
+                }
+ <a asp-controller="Home" asp-action="Index"
+                    class="py-2 md:py-0 px-3 text-teal-600 font-bold hover:text-teal-500 transition duration-300">Home</a>
+                <a asp-controller="Shop" asp-action="Index"
+                    class="py-2 md:py-0 px-3 text-gray-900 hover:text-teal-500 transition duration-300">All Products</a>
+                <a asp-controller="Shop" asp-action="Index" asp-route-category="Men"
+                    class="py-2 md:py-0 px-3 text-gray-600 hover:text-teal-500 transition duration-300">Men</a>
+                <a asp-controller="Shop" asp-action="Index" asp-route-category="Women"
+                    class="py-2 md:py-0 px-3 text-gray-600 hover:text-teal-500 transition duration-300">Women</a>
+                <a asp-controller="Shop" asp-action="Index" asp-route-category="Unisex"
+                    class="py-2 md:py-0 px-3 text-gray-600 hover:text-teal-500 transition duration-300">Unisex</a>
+
+                <a asp-controller="Contact" asp-action="Index"
+                    class="py-2 md:py-0 px-3 text-gray-600 hover:text-teal-500 transition duration-300">Contact Us</a>
+            </nav>
+
+            <div class="flex items-center space-x-4">
+                <a asp-controller="Cart" asp-action="Index"
+                    class="p-2 rounded-full hover:bg-gray-100 transition duration-300 relative">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
+                        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="8" cy="21" r="1" />
+                        <circle cx="19" cy="21" r="1" />
+                        <path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.72a2 2 0 0 0 2-1.58L23 6H6" />
+                    </svg>
+                    <span id="cart-count"
+                        class="absolute top-0 right-0 inline-flex items-center justify-center px-2 py-1 text-xs font-bold leading-none text-white transform translate-x-1/2 -translate-y-1/2 bg-red-600 rounded-full">
+                        @await Component.InvokeAsync("CartSummary")
+                    </span>
+                </a>
+            </div>
+        </div>
+    </header>
+
+    @* --- REMOVE THIS DUPLICATE LINE! --- *@
+    @* @await RenderSectionAsync("Scripts", required: false) *@ 
+    @* ------------------------------------ *@
+
+    <div class="container-fluid p-0">
+        @RenderBody()
+    </div>
+
+    <section class="bg-gray-800 py-16 mt-16">
+        <div class="container mx-auto px-4 text-center">
+            <h2 class="text-3xl md:text-5xl font-extrabold text-white mb-4">Secure Checkout & Quick Pay</h2>
+            <p class="text-gray-300 mb-8 max-w-2xl mx-auto">We accept all major cards and offer seamless, one-tap
+                checkout using your favorite UPI options (GPay, PhonePe).</p>
+            <div class="flex justify-center items-center space-x-6 mb-12">
+                <div class="bg-white p-3 rounded-xl shadow-lg border border-teal-500">
+                    <img src="/images/gpay.png"
+                        alt="GPay Logo" class="h-8 w-auto">
+                </div>
+                <div class="bg-white p-3 rounded-xl shadow-lg border border-teal-500">
+                    <img src="/images/paythm.png"
+                        alt="Paytm Logo" class="h-8 w-auto">
+                </div>
+                <div class="bg-white p-3 rounded-xl shadow-lg border border-teal-500">
+                    <img src="https://cdn-icons-png.flaticon.com/512/349/349221.png" alt="Card Payments"
+                        class="h-8 w-auto">
+                </div>
+            </div>
+            <div class="flex justify-center">
+                <form class="flex w-full max-w-sm"
+                    onsubmit="alert('Subscription successful! Check your email for a 15% off code.'); return false;">
+                    <input type="email" placeholder="Subscribe for 15% off"
+                        class="w-full px-5 py-3 rounded-l-lg border-none focus:ring-2 focus:ring-teal-500" required>
+                    <button type="submit"
+                        class="px-6 py-3 bg-teal-500 text-white font-semibold rounded-r-lg hover:bg-teal-600 transition duration-300">Subscribe</button>
+                </form>
+            </div>
+        </div>
+    </section>
+
+    <footer class="bg-gray-900 text-white py-12">
+        <div class="container mx-auto px-4 grid grid-cols-2 md:grid-cols-5 gap-8">
+            <div>
+                <h4 class="text-2xl font-extrabold text-teal-500 mb-4">BgFit</h4>
+                <p class="text-sm text-gray-400">&copy; 2025 BgFit Apparel.</p>
+            </div>
+            <div>
+                <h4 class="text-lg font-semibold mb-4 border-b-2 border-teal-500 inline-block">Shop By</h4>
+                <ul class="space-y-2 text-sm text-gray-400">
+                    <li><a asp-controller="Shop" asp-action="Index" asp-route-category="Men"
+                            class="hover:text-white">Men</a></li>
+                    <li><a asp-controller="Shop" asp-action="Index" asp-route-category="Women"
+                            class="hover:text-white">Women</a></li>
+                    <li><a asp-controller="Shop" asp-action="Index" class="hover:text-white font-bold">New Arrivals</a>
+                    </li>
+                </ul>
+            </div>
+            <div>
+                <h4 class="text-lg font-semibold mb-4 border-b-2 border-teal-500 inline-block">Product Focus</h4>
+                <ul class="space-y-2 text-sm text-gray-400">
+                    <li><a asp-controller="Shop" asp-action="Index" asp-route-type="Tee"
+                            class="hover:text-white">Tees</a></li>
+                    <li><a asp-controller="Shop" asp-action="Index" asp-route-type="Hoodie"
+                            class="hover:text-white">Hoodies</a></li>
+                    <li><a asp-controller="Shop" asp-action="Index" asp-route-type="Jogger"
+                            class="hover:text-white">Joggers</a></li>
+                    <li><a asp-controller="Shop" asp-action="Index" asp-route-type="Short"
+                            class="hover:text-white">Shorts</a></li>
+                </ul>
+            </div>
+            <div>
+                <h4 class="text-lg font-semibold mb-4 border-b-2 border-teal-500 inline-block">Support</h4>
+                <ul class="space-y-2 text-sm text-gray-400">
+                    <li><a asp-controller="Contact" asp-action="Index" class="hover:text-white">Contact Us</a></li>
+                    <li><a href="#" class="hover:text-white">Shipping & Returns</a></li>
+                    <li><a href="#" class="hover:text-white">FAQ</a></li>
+                </ul>
+            </div>
+            <div>
+                <h4 class="text-lg font-semibold mb-4 border-b-2 border-teal-500 inline-block">Company</h4>
+                <ul class="space-y-2 text-sm text-gray-400">
+                    <li><a asp-controller="Home" asp-action="Index" class="hover:text-white">About Us</a></li>
+                    <li><a asp-controller="Home" asp-action="Privacy" class="hover:text-white">Privacy</a></li>
+                </ul>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // This function must be present in _Layout.cshtml to be called by the Shop/Index AJAX
+        function updateCartCount(newCount) {
+            const countElement = document.getElementById('cart-count');
+            if (countElement) {
+                // The newCount argument will come from the AJAX response when adding an item.
+                if (typeof newCount !== 'undefined') {
+                    countElement.textContent = newCount;
+                }
+            }
+        }
+    </script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+
+</html>

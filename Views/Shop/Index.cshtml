@@ -1,0 +1,131 @@
+@model IEnumerable<BgFitStore.Models.Product>
+
+@{
+    ViewData["Title"] = "Shop All Products";
+}
+
+<section id="shop-all" class="container mx-auto px-4 py-16">
+    <h2 class="text-4xl font-bold text-center mb-12 border-b-2 border-teal-500 pb-3 inline-block mx-auto">Full Product Catalog</h2>
+
+    <div class="flex flex-col md:flex-row gap-8">
+        <aside class="md:w-1/4 p-6 bg-white rounded-xl shadow-lg md:sticky md:top-24 h-fit">
+            <h3 class="text-2xl font-bold mb-6 border-b pb-2">Filter Products</h3>
+
+            <div class="mb-6">
+                <p class="font-semibold text-lg mb-3 text-teal-600 border-b border-gray-200 pb-1">Gender Category</p>
+                <ul class="space-y-2">
+                    <li><a asp-action="Index" asp-route-category="all" class="text-gray-700 hover:text-teal-500 transition duration-200">All Products</a></li>
+                    <li><a asp-action="Index" asp-route-category="Men" class="text-gray-700 hover:text-teal-500 transition duration-200">Men</a></li>
+                    <li><a asp-action="Index" asp-route-category="Women" class="text-gray-700 hover:text-teal-500 transition duration-200">Women</a></li>
+                    <li><a asp-action="Index" asp-route-category="unisex" class="text-gray-700 hover:text-teal-500 transition duration-200">unisex</a></li>
+                </ul>
+            </div>
+
+            <div class="mb-6">
+                <p class="font-semibold text-lg mb-3 text-teal-600 border-b border-gray-200 pb-1">Product Type</p>
+                <ul class="space-y-2">
+                    <li><a asp-action="Index" asp-route-type="Tee" class="text-gray-700 hover:text-teal-500 transition duration-200">T-Shirts</a></li>
+                    <li><a asp-action="Index" asp-route-type="Hoodie" class="text-gray-700 hover:text-teal-500 transition duration-200">Hoodies</a></li>
+                    <li><a asp-action="Index" asp-route-type="Jogger" class="text-gray-700 hover:text-teal-500 transition duration-200">Joggers / Sweatpants</a></li>
+                    <li><a asp-action="Index" asp-route-type="Short" class="text-gray-700 hover:text-teal-500 transition duration-200">Shorts</a></li>
+                </ul>
+            </div>
+        </aside>
+
+        <div class="md:w-3/4">
+            <div id="product-grid" class="grid grid-cols-2 lg:grid-cols-3 gap-6 md:gap-8">
+
+                @if (Model.Any())
+                {
+                    @foreach (var product in Model)
+                    {
+                        <div class="product-card bg-white rounded-xl overflow-hidden shadow-xl transition-all duration-300 flex flex-col">
+                            
+                            <a asp-controller="Shop" asp-action="Details" asp-route-id="@product.Id" class="flex flex-col flex-grow">
+                                <div class="relative overflow-hidden h-64 md:h-80">
+                                    <img src="@product.ImageUrl" alt="@product.Name" class="w-full h-full object-cover">
+                                    @if (product.IsNewArrival)
+                                    {
+                                        <span class="absolute top-3 right-3 text-sm font-bold bg-red-600 text-white px-3 py-1 rounded-full shadow-md">DROP</span>
+                                    }
+                                </div>
+                                <div class="p-4 flex flex-col justify-between flex-grow">
+                                    <div>
+                                        <h3 class="text-xl font-bold mb-1 truncate hover:text-teal-600">@product.Name</h3>
+                                        <p class="text-gray-500 text-sm mb-3">@product.Color | @product.Category | @product.Type</p>
+                                    </div>
+                                    <div class="mt-2">
+                                        <p class="text-2xl font-extrabold text-teal-600 mb-4">₹@product.Price</p>
+                                        </div>
+                                </div>
+                            </a>
+                            
+                            <div class="p-4 pt-0">
+                                <button onclick="addToCart(@product.Id)" class="w-full bg-gray-900 text-white py-3 rounded-lg font-semibold hover:bg-teal-600 transition duration-300 transform hover:scale-[1.01] shadow-md">
+                                    Add to Cart
+                                </button>
+                            </div>
+
+                        </div>
+                    }
+                }
+                else
+                {
+                    <div class="col-span-2 lg:col-span-3 text-center p-10">
+                        <p class="text-xl text-gray-500">No products found based on current filters. Try a different selection.</p>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</section>
+
+@section Scripts {
+    <script>
+        function addToCart(productId) {
+            
+            // 1. Create form data in URL-encoded format
+            const formData = new URLSearchParams();
+            formData.append('productId', productId);
+            formData.append('quantity', 1); // Always send quantity 1 from the product card button
+
+            // 2. Send the POST request
+            fetch('/Cart/AddToCart', {
+                method: 'POST',
+                headers: {
+                    // IMPORTANT: Use standard form data content type
+                    'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8'
+                },
+                body: formData.toString() // Send the encoded data string
+            })
+            .then(response => {
+                // Check if the response status is successful (e.g., 200 OK)
+                if (!response.ok) {
+                    throw new Error('Server returned status: ' + response.status);
+                }
+                // The server returns JSON, so parse it
+                return response.json(); 
+            })
+            .then(data => {
+                if (data.success) {
+                    // Update the cart count on the header dynamically
+                    const cartCountElement = document.getElementById('cart-count');
+                    if (cartCountElement) {
+                        // We use the updateCartCount function defined in _Layout
+                        updateCartCount(data.newCartCount); 
+                    }
+                    alert('Product added to cart!');
+                } else {
+                    alert('Error adding product to cart.');
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                // Show a generic error to the user
+                alert('An error occurred. Could not add to cart.');
+            });
+        }
+    </script>
+
+
+}

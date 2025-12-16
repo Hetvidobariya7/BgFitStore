@@ -1,0 +1,186 @@
+@model BgFitStore.Models.Product
+
+@{
+    ViewData["Title"] = Model.Name + " - Product Details";
+    // Define available sizes for apparel products
+    var availableSizes = new List<string> { "XS", "S", "M", "L", "XL" };
+    
+    // Check if the product has a back image, to enable the switcher
+    var hasBackImage = !string.IsNullOrEmpty(Model.BackImageUrl);
+}
+
+<main class="py-12 bg-white min-h-[70vh]">
+    <div class="container mx-auto px-4 md:px-6 lg:px-8">
+
+        <a asp-controller="Shop" asp-action="Index" class="text-teal-600 hover:text-teal-800 flex items-center mb-6">
+            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="mr-1"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+            Back to Shop
+        </a>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-12">
+
+            <div>
+                <div class="bg-gray-100 rounded-xl overflow-hidden shadow-lg h-[600px] flex items-center justify-center relative">
+                    <img id="main-product-image" 
+                         src="@Model.ImageUrl" 
+                         alt="@Model.Name - Front View" 
+                         class="w-full h-full object-cover transition-opacity duration-300">
+                    
+                    @if (Model.IsNewArrival)
+                    {
+                        <span class="absolute top-4 left-4 bg-red-600 text-white text-xs font-semibold px-3 py-1 rounded-full uppercase tracking-wider shadow-md">New Arrival</span>
+                    }
+                </div>
+
+                @if (hasBackImage)
+                {
+                    <div class="flex space-x-4 mt-6 justify-center">
+                        <button onclick="switchImage('@Model.ImageUrl')" class="image-switcher-btn border-2 p-1 rounded-lg focus:outline-none focus:border-teal-600 transition duration-300 active-image-btn">
+                            <img src="@Model.ImageUrl" alt="Front Thumbnail" class="w-20 h-20 object-cover rounded-md"/>
+                        </button>
+                        <button onclick="switchImage('@Model.BackImageUrl')" class="image-switcher-btn border-2 p-1 rounded-lg focus:outline-none focus:border-transparent transition duration-300">
+                            <img src="@Model.BackImageUrl" alt="Back Thumbnail" class="w-20 h-20 object-cover rounded-md"/>
+                        </button>
+                    </div>
+                }
+            </div>
+
+            <div>
+                <h1 class="text-4xl font-extrabold text-gray-900 mb-2">@Model.Name</h1>
+                <p class="text-2xl text-teal-600 font-bold mb-6">₹@((Model.Price / 100).ToString("N2"))</p>
+
+                <div class="mb-8">
+                    <h3 class="text-lg font-semibold text-gray-800 mb-3 border-b pb-2">Description</h3>
+                    <p class="text-gray-600 leading-relaxed">
+                        Experience peak performance with the @Model.Name. Designed with moisture-wicking technology and a relaxed fit, it’s perfect for intense workouts or casual wear. Available in a stunning @Model.Color.
+                    </p>
+                </div>
+                
+                <div class="flex flex-col space-y-4 mb-8">
+                    <div class="flex items-center space-x-4">
+                        <span class="font-medium text-gray-800 min-w-[80px]">Category:</span>
+                        <span class="text-gray-600">@Model.Category</span>
+                    </div>
+                    <div class="flex items-center space-x-4">
+                        <span class="font-medium text-gray-800 min-w-[80px]">Type:</span>
+                        <span class="text-gray-600">@Model.Type</span>
+                    </div>
+                    <div class="flex items-center space-x-4">
+                        <span class="font-medium text-gray-800 min-w-[80px]">Color:</span>
+                        <div class="flex items-center">
+                            <span class="inline-block w-5 h-5 rounded-full mr-2 shadow" style="background-color: @(Model.Color.ToLowerInvariant() == "deep grey" ? "#4b5563" : Model.Color.ToLowerInvariant() == "forest green" ? "#10b981" : Model.Color.ToLowerInvariant()); border: 1px solid #ccc;"></span>
+                            <span class="text-gray-600">@Model.Color</span>
+                        </div>
+                    </div>
+                </div>
+
+                @if (Model.Type != "Accessory") // Assume accessories don't have sizes
+                {
+                    <div class="mb-8">
+                        <h3 class="text-lg font-semibold text-gray-800 mb-3">Select Size</h3>
+                        <div class="flex space-x-3">
+                            @foreach (var size in availableSizes)
+                            {
+                                <button data-size="@size" 
+                                        class="size-btn px-4 py-2 border-2 border-gray-300 rounded-md font-medium text-gray-700 hover:border-teal-600 transition duration-200">
+                                    @size
+                                </button>
+                            }
+                        </div>
+                        <p id="size-error" class="text-red-500 text-sm mt-2 hidden">Please select a size.</p>
+                    </div>
+                }
+
+                <div class="flex space-x-4">
+                    <button id="add-to-cart-btn"
+                        data-product-id="@Model.Id"
+                        class="flex-1 px-6 py-3 bg-teal-600 text-white text-lg font-semibold rounded-lg hover:bg-teal-700 transition duration-300 shadow-xl disabled:opacity-50 disabled:cursor-not-allowed">
+                        Add to Cart
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+
+@section Scripts {
+<script>
+    // --- Image Switching Logic ---
+    function switchImage(imageUrl) {
+        const mainImage = document.getElementById('main-product-image');
+        const buttons = document.querySelectorAll('.image-switcher-btn');
+        
+        // Update the main image source
+        mainImage.style.opacity = '0'; // Fade out
+        setTimeout(() => {
+            mainImage.src = imageUrl;
+            mainImage.style.opacity = '1'; // Fade in
+        }, 300); // Match transition duration
+
+        // Update active state on buttons
+        buttons.forEach(btn => {
+            btn.classList.remove('active-image-btn');
+            btn.classList.remove('border-teal-600');
+            btn.classList.add('border-transparent');
+        });
+
+        // Set the active button class
+        event.currentTarget.classList.add('active-image-btn');
+        event.currentTarget.classList.add('border-teal-600');
+        event.currentTarget.classList.remove('border-transparent');
+    }
+
+    // --- Size Selection Logic ---
+    let selectedSize = null;
+    const sizeButtons = document.querySelectorAll('.size-btn');
+    const addToCartBtn = document.getElementById('add-to-cart-btn');
+    const sizeError = document.getElementById('size-error');
+
+    // Attach click listener to size buttons
+    sizeButtons.forEach(button => {
+        button.addEventListener('click', function() {
+            // Remove active style from all buttons
+            sizeButtons.forEach(btn => {
+                btn.classList.remove('bg-teal-600', 'text-white', 'border-teal-600');
+                btn.classList.add('border-gray-300', 'text-gray-700');
+            });
+
+            // Add active style to the clicked button
+            this.classList.add('bg-teal-600', 'text-white');
+            this.classList.remove('border-gray-300', 'text-gray-700');
+            
+            // Set selected size
+            selectedSize = this.getAttribute('data-size');
+            sizeError.classList.add('hidden'); // Hide error if size is selected
+        });
+    });
+
+    // --- Add to Cart Handler ---
+    addToCartBtn.addEventListener('click', function() {
+        if (sizeButtons.length > 0 && selectedSize === null) {
+            // Only validate size if it's an apparel product (has size buttons)
+            sizeError.classList.remove('hidden');
+            return;
+        }
+
+        const productId = this.getAttribute('data-product-id');
+        
+        // In a real application, you would make an AJAX call here:
+        /*
+        fetch('/Cart/AddItem', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ productId: productId, size: selectedSize || 'N/A' })
+        })
+        .then(response => response.json())
+        .then(data => {
+            // Update UI/Cart Count here (e.g., using a function in _Layout.cshtml)
+            alert(`Added ${productId} (Size: ${selectedSize || 'N/A'}) to cart!`);
+        });
+        */
+       
+        // Temporary feedback for demonstration
+        alert(`Product ID: ${productId} \nSize: ${selectedSize || 'N/A'}\n\n(Simulated Add to Cart)`);
+    });
+</script>
+}

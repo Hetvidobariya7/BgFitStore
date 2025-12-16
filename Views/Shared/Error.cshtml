@@ -1,0 +1,20 @@
+﻿@model BgFitStore.Models.ErrorViewModel
+@{
+    ViewData["Title"] = "Error";
+}
+
+<div class="container mx-auto px-4 py-16 text-center">
+    <h1 class="text-6xl font-extrabold text-red-600 mb-4">Error</h1>
+    <h2 class="text-2xl font-semibold text-gray-800 mb-8">An unexpected error occurred while processing your request.</h2>
+
+    @if (Model.ShowRequestId)
+    {
+        <p class="bg-gray-100 p-4 rounded-lg inline-block text-gray-600">
+            <strong>Request ID:</strong> <code>@Model.RequestId</code>
+        </p>
+    }
+
+    <p class="mt-8 text-gray-500">
+        Contact support if the issue persists, or go back to the <a asp-controller="Home" asp-action="Index" class="text-teal-600 font-bold hover:underline">homepage</a>.
+    </p>
+</div>

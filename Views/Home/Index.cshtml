@@ -1,0 +1,110 @@
+﻿@{
+    ViewData["Title"] = "BgFit - Fit. Style. Performance.";
+}
+
+<main>
+
+    <section id="hero" class="relative w-full h-[60vh] md:h-[80vh] bg-cover bg-center"
+             style="background-image: url('https://placehold.co/1920x800/14b8a6/ffffff?text=BgFit+New+Activewear+Drops');">
+        <div class="absolute inset-0 bg-black/50 flex items-center justify-center p-4">
+            <div class="text-center text-white animate-fade-in">
+                <h1 class="text-4xl md:text-7xl font-black mb-4 leading-tight drop-shadow-lg">
+                    FIT. STYLE. PERFORMANCE.
+                </h1>
+                <p class="text-lg md:text-2xl font-light mb-8 drop-shadow-md">
+                    The ultimate gear for your journey. Shop the new collection.
+                </p>
+
+                <a asp-controller="Shop" asp-action="Index"
+                   class="inline-block px-10 py-4 text-xl font-semibold bg-white text-teal-600 rounded-full shadow-xl hover:bg-gray-100 transition duration-300 transform hover:scale-105">
+                    Shop New Arrivals
+                </a>
+            </div>
+        </div>
+    </section>
+
+
+    <section id="about-us" class="bg-gray-100 py-16">
+        <div class="container mx-auto px-4 text-center max-w-3xl fade-section">
+            <h2 class="text-4xl font-bold text-teal-600 mb-6">Our Mission: Redefining Fit</h2>
+
+            <p class="text-lg text-gray-700 mb-8">
+                At <strong>BgFit</strong>, we believe clothing should move with you, not against you.
+                Inspired by the need for superior comfort and lasting quality, our designs merge
+                high-performance fabrics with effortless style. From the gym to the streets, BgFit
+                is your partner in achieving your best.
+            </p>
+
+            <a asp-controller="Contact" asp-action="Index"
+               class="inline-block px-6 py-3 text-lg font-semibold bg-gray-900 text-white rounded-full shadow-lg hover:bg-teal-600 transition duration-300">
+                Learn More
+            </a>
+        </div>
+    </section>
+
+
+<section class="w-full py-20 bg-white">
+    <div class="flex overflow-x-auto space-x-6 pb-4 pl-4 sm:pl-10 md:pl-20 lg:pl-32 xl:pl-40 scrollbar-hide">
+
+            <a asp-controller="Shop" asp-action="Details" asp-route-id="101" class="flex-shrink-0 w-64 product-card">
+                <div class="bg-gray-100 rounded-lg overflow-hidden shadow-lg hover:shadow-xl transition duration-300">
+                    <img src="/images/BgFit  (1).jpeg" alt="Black Performance Tee" class="w-full h-80 object-cover"/>
+                    <div class="p-4 text-center">
+                        <h3 class="text-lg font-semibold text-gray-900">Performance Tee</h3>
+                        <p class="text-teal-600 font-bold">999</p>
+                    </div>
+                </div>
+            </a>
+
+            <a asp-controller="Shop" asp-action="Details" asp-route-id="102" class="flex-shrink-0 w-64 product-card">
+                <div class="bg-gray-100 rounded-lg overflow-hidden shadow-lg hover:shadow-xl transition duration-300">
+                    <img src="/images/BgFit  (3).jpeg" alt="Women's High-Waist Leggings" class="w-full h-80 object-cover"/>
+                    <div class="p-4 text-center">
+                        <h3 class="text-lg font-semibold text-gray-900">High-Waist Leggings</h3>
+                        <p class="text-teal-600 font-bold">1750</p>
+                    </div>
+                </div>
+            </a>
+
+            <a asp-controller="Shop" asp-action="Details" asp-route-id="103" class="flex-shrink-0 w-64 product-card">
+                <div class="bg-gray-100 rounded-lg overflow-hidden shadow-lg hover:shadow-xl transition duration-300">
+                    <img src="/images/BgFit  (5).jpeg" alt="Unisex Performance Hoodie" class="w-full h-80 object-cover"/>
+                    <div class="p-4 text-center">
+                        <h3 class="text-lg font-semibold text-gray-900">Apex Hoodie</h3>
+                        <p class="text-teal-600 font-bold">1100</p>
+                    </div>
+                </div>
+            </a>
+
+            <a asp-controller="Shop" asp-action="Details" asp-route-id="104" class="flex-shrink-0 w-64 product-card">
+                <div class="bg-gray-100 rounded-lg overflow-hidden shadow-lg hover:shadow-xl transition duration-300">
+                    <img src="/images/BgFit  (7).jpeg" alt="Men's Running Shorts" class="w-full h-80 object-cover"/>
+                    <div class="p-4 text-center">
+                        <h3 class="text-lg font-semibold text-gray-900">Swift Run Shorts</h3>
+                        <p class="text-teal-600 font-bold">1250</p>
+                    </div>
+                </div>
+            </a>
+
+            <a asp-controller="Shop" asp-action="Details" asp-route-id="105" class="flex-shrink-0 w-64 product-card">
+                <div class="bg-gray-100 rounded-lg overflow-hidden shadow-lg hover:shadow-xl transition duration-300">
+                    <img src="/images/BgFit  (9).jpeg" alt="Gym Duffel Bag" class="w-full h-80 object-cover"/>
+                    <div class="p-4 text-center">
+                        <h3 class="text-lg font-semibold text-gray-900">Pro Gym Duffel</h3>
+                        <p class="text-teal-600 font-bold">1300</p>
+                    </div>
+                </div>
+            </a>
+            
+            <a asp-controller="Shop" asp-action="Index" class="flex-shrink-0 w-64 flex items-center justify-center p-4">
+                 <div class="text-center">
+                     <p class="text-xl font-semibold text-teal-600 hover:text-teal-700 transition duration-300">View All</p>
+                     <svg xmlns="http://www.w3.org/2000/svg" width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-teal-600 mx-auto mt-2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+                 </div>
+            </a>
+
+        </div>
+    </section>
+
+</main>
+@* Example of a single product card loop in Shop/Index.cshtml *@

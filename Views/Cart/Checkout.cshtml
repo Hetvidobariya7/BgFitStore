@@ -1,0 +1,108 @@
+@model BgFitStore.Models.CheckoutViewModel
+
+@{
+    ViewData["Title"] = "Secure Checkout";
+}
+
+<section class="container mx-auto px-4 py-16">
+    <h2 class="text-4xl font-extrabold text-gray-900 mb-10 border-b-2 border-teal-500 pb-3">📦 Final Checkout</h2>
+
+    <div class="flex flex-col lg:flex-row gap-8">
+        
+        <div class="lg:w-2/3 bg-white p-8 rounded-xl shadow-lg">
+            <h3 class="text-2xl font-bold mb-6 text-teal-600">1. Delivery Information</h3>
+            
+            <form asp-action="ProcessOrder" asp-controller="Cart" method="post">
+                <div asp-validation-summary="ModelOnly" class="text-red-500 mb-4"></div>
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div>
+                        <label asp-for="FullName" class="block text-sm font-medium text-gray-700">Full Name</label>
+                        <input asp-for="FullName" class="mt-1 block w-full border-gray-300 rounded-md shadow-sm focus:border-teal-500 focus:ring-teal-500 p-2 border" />
+                        <span asp-validation-for="FullName" class="text-red-500 text-sm"></span>
+                    </div>
+                    <div>
+                        <label asp-for="PhoneNumber" class="block text-sm font-medium text-gray-700">Mobile Number</label>
+                        <input asp-for="PhoneNumber" class="mt-1 block w-full border-gray-300 rounded-md shadow-sm focus:border-teal-500 focus:ring-teal-500 p-2 border" />
+                        <span asp-validation-for="PhoneNumber" class="text-red-500 text-sm"></span>
+                    </div>
+                </div>
+
+                <div class="mt-6">
+                    <label asp-for="AddressLine1" class="block text-sm font-medium text-gray-700">Address Line 1</label>
+                    <input asp-for="AddressLine1" class="mt-1 block w-full border-gray-300 rounded-md shadow-sm focus:border-teal-500 focus:ring-teal-500 p-2 border" />
+                    <span asp-validation-for="AddressLine1" class="text-red-500 text-sm"></span>
+                </div>
+
+                <div class="mt-6">
+                    <label asp-for="AddressLine2" class="block text-sm font-medium text-gray-700">Address Line 2 (Optional)</label>
+                    <input asp-for="AddressLine2" class="mt-1 block w-full border-gray-300 rounded-md shadow-sm focus:border-teal-500 focus:ring-teal-500 p-2 border" />
+                </div>
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mt-6">
+                    <div>
+                        <label asp-for="City" class="block text-sm font-medium text-gray-700">City</label>
+                        <input asp-for="City" class="mt-1 block w-full border-gray-300 rounded-md shadow-sm focus:border-teal-500 focus:ring-teal-500 p-2 border" />
+                        <span asp-validation-for="City" class="text-red-500 text-sm"></span>
+                    </div>
+                    <div>
+                        <label asp-for="PinCode" class="block text-sm font-medium text-gray-700">PIN Code</label>
+                        <input asp-for="PinCode" class="mt-1 block w-full border-gray-300 rounded-md shadow-sm focus:border-teal-500 focus:ring-teal-500 p-2 border" />
+                        <span asp-validation-for="PinCode" class="text-red-500 text-sm"></span>
+                    </div>
+                </div>
+
+                <h3 class="text-2xl font-bold mt-10 mb-6 text-teal-600 border-t pt-6">2. Payment Method</h3>
+                
+                <div class="space-y-4">
+                    <button type="submit" class="w-full bg-blue-600 text-white font-semibold py-3 rounded-lg flex items-center justify-center hover:bg-blue-700 transition">
+                        Pay with Cards (Razorpay/Stripe Integration)
+                    </button>
+                    <button type="submit" class="w-full bg-green-500 text-white font-semibold py-3 rounded-lg flex items-center justify-center hover:bg-green-600 transition">
+                        Pay with GPay / PhonePe (UPI)
+                    </button>
+                    
+                    <button type="submit" class="w-full bg-teal-500 text-white font-extrabold py-4 rounded-lg text-lg hover:bg-teal-600 transition duration-300 shadow-teal-500/50 shadow-lg mt-6">
+                        Confirm Order & Pay Now (₹@Model.OrderTotal)
+                    </button>
+                    
+                    <p class="text-center text-sm text-gray-500 mt-3">Clicking the button will initiate a secure payment via our gateway.</p>
+                </div>
+            </form>
+        </div>
+
+        <div class="lg:w-1/3">
+            <div class="bg-gray-100 p-6 rounded-xl shadow-2xl sticky top-24">
+                <h3 class="text-2xl font-bold mb-4 border-b pb-2">Order Summary</h3>
+                
+                @foreach (var item in Model.Items)
+                {
+                    <div class="flex justify-between text-sm py-1">
+                        <span>@item.Name x @item.Quantity</span>
+                        <span>₹@item.TotalPrice</span>
+                    </div>
+                }
+
+                <div class="border-t mt-4 pt-4 space-y-2">
+                    <div class="flex justify-between text-lg">
+                        <span>Subtotal</span>
+                        <span class="font-semibold">₹@(Model.Items.Sum(i => i.TotalPrice))</span>
+                    </div>
+                    <div class="flex justify-between text-lg">
+                        <span>Shipping</span>
+                        <span class="font-semibold">₹@(Model.OrderTotal - Model.Items.Sum(i => i.TotalPrice))</span>
+                    </div>
+                </div>
+                
+                <div class="flex justify-between text-2xl font-extrabold pt-3 text-teal-600 border-t mt-3">
+                    <span>Grand Total</span>
+                    <span>₹@Model.OrderTotal</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
